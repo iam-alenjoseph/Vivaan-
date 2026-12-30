@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build outputs
+client/dist/
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+server/.env
+client/.env
+client/.env.local
+
+# Local runtime DB (keep directory, ignore live db files)
+server/data/*.sqlite
+server/data/*.sqlite-wal
+server/data/*.sqlite-shm
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Raw duplicate WhatsApp folder (cleanly copied into client/public/products/)
+product image /
+
+# OS & Logs
+.DS_Store
+*.log
