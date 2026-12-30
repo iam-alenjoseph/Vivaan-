@@ -44,8 +44,9 @@ const StorefrontLayout: React.FC = () => (
 );
 
 export function App() {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={base}>
       <StoreProvider>
         <CartProvider>
           <AuthProvider>

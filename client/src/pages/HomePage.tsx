@@ -310,12 +310,12 @@ export const HomePage: React.FC = () => {
             <div className="flex justify-center lg:col-span-5">
               <div className="animate-float-slow grid grid-cols-2 gap-3">
                 <img
-                  src="/products/mj137n-fm-rampage-jeep.jpeg"
+                  src={`${import.meta.env.BASE_URL}products/mj137n-fm-rampage-jeep.jpeg`}
                   alt="MJ137N-FM Rampage Jeep"
                   className="h-32 w-32 rounded-2xl border-2 border-white/25 object-cover object-top shadow-xl sm:h-44 sm:w-44"
                 />
                 <img
-                  src="/products/pl3333-mp-matte-thar-jeep.jpeg"
+                  src={`${import.meta.env.BASE_URL}products/pl3333-mp-matte-thar-jeep.jpeg`}
                   alt="PL3333 MP Matte Thar Jeep"
                   className="mt-4 h-32 w-32 rounded-2xl border-2 border-white/25 object-cover object-top shadow-xl sm:mt-6 sm:h-44 sm:w-44"
                 />

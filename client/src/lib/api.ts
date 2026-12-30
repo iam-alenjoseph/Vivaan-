@@ -10,7 +10,8 @@ function isStaticHosting(): boolean {
     host.endsWith('.free.nf') ||
     host.endsWith('.infinityfreeapp.com') ||
     host.endsWith('.epizy.com') ||
-    host.endsWith('.rf.gd')
+    host.endsWith('.rf.gd') ||
+    host.endsWith('.github.io')
   );
 }
 

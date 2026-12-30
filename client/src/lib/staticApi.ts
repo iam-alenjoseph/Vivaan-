@@ -46,6 +46,12 @@ function save<T>(key: string, value: T) {
   }
 }
 
+function resolveAssetPath(p: string): string {
+  if (!p || !p.startsWith('/products/')) return p;
+  const base = import.meta.env.BASE_URL || '/';
+  return `${base.replace(/\/$/, '')}${p}`;
+}
+
 function computeProduct(p: Product, cats: Category[]): Product {
   const cat = cats.find((c) => c.id === p.category_id);
   const price = Number(p.price);
@@ -56,6 +62,7 @@ function computeProduct(p: Product, cats: Category[]): Product {
   const discountPercent = discountPrice ? Math.round(((price - discountPrice) / price) * 100) : 0;
   return {
     ...p,
+    images: (p.images || []).map(resolveAssetPath),
     category_name: cat?.name || p.category_name,
     category_slug: cat?.slug || p.category_slug,
     price,
@@ -71,6 +78,7 @@ function getCategoriesWithCounts(): Category[] {
   return cats
     .map((c) => ({
       ...c,
+      image: resolveAssetPath(c.image),
       product_count: prods.filter((p) => p.category_id === c.id && p.is_visible).length,
     }))
     .sort((a, b) => a.sort_order - b.sort_order);
@@ -136,9 +144,18 @@ export async function handleStaticApi(path: string, options: RequestInit = {}): 
   const products = load<Product[]>(KEYS.products, STATIC_PRODUCTS).map((p) =>
     computeProduct(p, categories)
   );
-  const banners = load<Banner[]>(KEYS.banners, STATIC_BANNERS);
+  const banners = load<Banner[]>(KEYS.banners, STATIC_BANNERS).map((b) => ({
+    ...b,
+    image: resolveAssetPath(b.image),
+  }));
   const reviews = load<Review[]>(KEYS.reviews, STATIC_REVIEWS);
-  const orders = load<Order[]>(KEYS.orders, STATIC_ORDERS);
+  const orders = load<Order[]>(KEYS.orders, STATIC_ORDERS).map((o) => ({
+    ...o,
+    items: (o.items || []).map((it) => ({
+      ...it,
+      product_image: resolveAssetPath(it.product_image),
+    })),
+  }));
 
   // Public endpoints
   if (pathname === '/api/settings' && method === 'GET') {
