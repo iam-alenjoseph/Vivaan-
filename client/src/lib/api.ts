@@ -1,4 +1,18 @@
+import { handleStaticApi } from './staticApi';
+
 const TOKEN_KEY = 'vivaan_admin_token';
+
+function isStaticHosting(): boolean {
+  if (import.meta.env.VITE_STATIC_MODE === 'true') return true;
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return (
+    host.endsWith('.free.nf') ||
+    host.endsWith('.infinityfreeapp.com') ||
+    host.endsWith('.epizy.com') ||
+    host.endsWith('.rf.gd')
+  );
+}
 
 export function getAuthToken(): string | null {
   try {
@@ -29,6 +43,14 @@ export async function api<T = unknown>(
   path: string,
   options: RequestInit & { auth?: boolean } = {}
 ): Promise<T> {
+  if (isStaticHosting()) {
+    try {
+      return (await handleStaticApi(path, options)) as T;
+    } catch (err) {
+      throw new ApiError(err instanceof Error ? err.message : 'Request failed', 400);
+    }
+  }
+
   const { auth = false, headers = {}, body, ...rest } = options;
   const reqHeaders = new Headers(headers);
 
@@ -54,6 +76,20 @@ export async function api<T = unknown>(
 }
 
 export async function uploadImages(files: FileList | File[]): Promise<string[]> {
+  if (isStaticHosting()) {
+    // Convert picked images to local data URLs for browser-mode previews on static hosting
+    const readers = Array.from(files).map(
+      (file) =>
+        new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.readAsDataURL(file);
+        })
+    );
+    return Promise.all(readers);
+  }
+
   const formData = new FormData();
   Array.from(files).forEach((file) => formData.append('images', file));
   const data = await api<{ urls: string[] }>('/api/admin/upload', {

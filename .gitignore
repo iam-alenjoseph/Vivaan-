@@ -8,6 +8,7 @@ client/dist/
 dist/
 build/
 *.tsbuildinfo
+*.zip
 
 # Environment & secrets
 .env
